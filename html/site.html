@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory AI</title>
+
+<style>
+body {
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg,#1e293b,#0f172a);
+  color:white;
+}
+
+header {
+  text-align:center;
+  padding:15px;
+  font-size:20px;
+}
+
+.glass {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border-radius:15px;
+  padding:15px;
+  margin:10px;
+}
+
+input {
+  width:100%;
+  padding:10px;
+  margin-top:8px;
+  border-radius:8px;
+  border:none;
+}
+
+.salary {
+  color:#4ade80;
+  margin-top:8px;
+  font-weight:bold;
+}
+
+.tabs {
+  display:flex;
+  justify-content:space-around;
+  margin-bottom:10px;
+}
+
+.tab {
+  padding:10px;
+  cursor:pointer;
+}
+
+.active {
+  border-bottom:2px solid #4ade80;
+}
+
+.screen { display:none; }
+.screen.active { display:block; }
+
+.mic {
+  margin-top:8px;
+  background:#4ade80;
+  color:black;
+  border:none;
+  padding:8px;
+  border-radius:8px;
+  width:100%;
+}
+
+.lock {
+  display:flex;
+  height:100vh;
+  justify-content:center;
+  align-items:center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="lock" class="lock">
+  <div>
+    <h2>Enter PIN</h2>
+    <input id="pin">
+    <button onclick="unlock()">Enter</button>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+
+<header>Factory AI</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="tab(0)">Dashboard</div>
+  <div class="tab" onclick="tab(1)">Looms</div>
+  <div class="tab" onclick="tab(2)">Workers</div>
+</div>
+
+<div id="screens">
+
+<div class="screen active" id="dashboard"></div>
+<div class="screen" id="looms"></div>
+<div class="screen" id="workers"></div>
+
+</div>
+
+</div>
+
+<script>
+const PIN="1154";
+const RATE=170;
+
+let loomWorkers=JSON.parse(localStorage.getItem("loomWorkers"))||
+Array.from({length:14},()=>({name:"",sarees:0}));
+
+let workers=JSON.parse(localStorage.getItem("workers"))||[];
+
+function unlock(){
+if(document.getElementById("pin").value===PIN){
+document.getElementById("lock").style.display="none";
+document.getElementById("app").style.display="block";
+render();
+}
+}
+
+function save(){
+localStorage.setItem("loomWorkers",JSON.stringify(loomWorkers));
+localStorage.setItem("workers",JSON.stringify(workers));
+}
+
+function tab(i){
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.querySelectorAll(".tab")[i].classList.add("active");
+document.querySelectorAll(".screen")[i].classList.add("active");
+render();
+}
+
+function render(){
+renderDashboard();
+renderLooms();
+renderWorkers();
+}
+
+function renderDashboard(){
+let total=0;
+let sarees=0;
+
+loomWorkers.forEach(w=>{total+=w.sarees*RATE; sarees+=w.sarees});
+workers.forEach(w=>total+=w.days*w.rate);
+
+document.getElementById("dashboard").innerHTML=`
+<div class="glass">🧵 Sarees: ${sarees}</div>
+<div class="glass">💰 Total: ₹${total}</div>`;
+}
+
+function renderLooms(){
+let html="";
+loomWorkers.forEach((w,i)=>{
+html+=`
+<div class="glass">
+<input placeholder="Name" value="${w.name}" onchange="loomWorkers[${i}].name=this.value;save();">
+<input id="loom${i}" type="number" value="${w.sarees}" onchange="loomWorkers[${i}].sarees=Number(this.value);save();render();">
+<button class="mic" onclick="voiceInput('loom${i}', ${i}, 'loom')">🎤 Speak</button>
+<div class="salary">₹ ${w.sarees*RATE}</div>
+</div>`;
+});
+document.getElementById("looms").innerHTML=html;
+}
+
+function renderWorkers(){
+let html="";
+workers.forEach((w,i)=>{
+html+=`
+<div class="glass">
+<input placeholder="Name" value="${w.name}" onchange="workers[${i}].name=this.value;save();">
+<input id="work${i}" type="number" value="${w.days}" onchange="workers[${i}].days=Number(this.value);save();render();">
+<input placeholder="Rate" value="${w.rate}" onchange="workers[${i}].rate=Number(this.value);save();render();">
+<button class="mic" onclick="voiceInput('work${i}', ${i}, 'worker')">🎤 Speak</button>
+<div class="salary">₹ ${w.days*w.rate}</div>
+</div>`;
+});
+document.getElementById("workers").innerHTML=html;
+}
+
+function voiceInput(id,index,type){
+let recognition = new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+recognition.start();
+
+recognition.onresult = function(e){
+let val = parseInt(e.results[0][0].transcript);
+document.getElementById(id).value = val;
+
+if(type==="loom") loomWorkers[index].sarees = val;
+else workers[index].days = val;
+
+save();
+render();
+}
+}
+
+render();
+</script>
+
+</body>
+</html>

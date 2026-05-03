@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factory Pro</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d1321">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      --surface: rgba(20, 25, 50, 0.95);
+      --surface-hover: rgba(30, 35, 60, 0.98);
+      --text: #f0f4f8;
+      --text-secondary: #a0aac0;
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --accent-dark: #4f46e5;
+      --danger: #ef4444;
+      --border: rgba(99, 102, 241, 0.15);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 30px 90px rgba(0, 0, 0, 0.45);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      background-attachment: fixed;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .page {
+      display: grid;
+      min-height: 100vh;
+      gap: 1.5rem;
+      padding: 1.5rem;
+    }
+
+    .brand {
+      display: grid;
+      gap: 0.5rem;
+      max-width: 48rem;
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      letter-spacing: -0.06em;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-light), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      font-size: 1.05rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.12);
+      color: var(--accent);
+      font-weight: 700;
+      width: fit-content;
+      margin: 0 auto;
+    }
+
+    .panel {
+      display: grid;
+      gap: 1.25rem;
+      max-width: 1000px;
+      width: 100%;
+      margin-inline: auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      background: var(--surface-hover);
+      border-color: rgba(99, 102, 241, 0.3);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat {
+      border-radius: 20px;
+      padding: 1.25rem;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.05));
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .stat:hover {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(99, 102, 241, 0.1));
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    .stat h3 {
+      margin: 0 0 0.75rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .stat strong {
+      font-size: 2rem;
+      display: block;
+      margin-top: 0.5rem;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--accent-light), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tab {
+      display: inline-flex;
+      justify-content: center;
+      gap: 0.5rem;
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      background: rgba(99, 102, 241, 0.08);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      user-select: none;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .tab:hover {
+      background: rgba(99, 102, 241, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .tab.active {
+      color: var(--text);
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+      border-color: var(--accent-light);
+    }
+
+    .screen {
+      display: none;
+      gap: 1rem;
+    }
+
+    .screen.active {
+      display: grid;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+      background: rgba(20, 25, 50, 0.8);
+      color: var(--text);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+      background: rgba(20, 25, 50, 0.95);
+    }
+
+    .actions {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.9rem 1.2rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(99, 102, 241, 0.35);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.outline {
+      background: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--accent-light);
+      box-shadow: none;
+    }
+
+    button.outline:hover {
+      background: rgba(99, 102, 241, 0.1);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.2);
+    }
+
+    button.danger {
+      background: linear-gradient(135deg, #f87171, #ef4444);
+      color: white;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+    }
+
+    button.danger:hover {
+      box-shadow: 0 12px 30px rgba(239, 68, 68, 0.35);
+    }
+
+    .item-row {
+      display: grid;
+      gap: 0.75rem;
+      padding: 1.25rem;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(99, 102, 241, 0.03));
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .item-row:hover {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(99, 102, 241, 0.06));
+      border-color: rgba(99, 102, 241, 0.3);
+    }
+
+    .item-row .row-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .item-row input {
+      padding: 0.85rem 1rem;
+      background: rgba(20, 25, 50, 0.7);
+      border: 1.5px solid rgba(99, 102, 241, 0.15);
+      border-radius: 10px;
+    }
+
+    .item-row input:focus {
+      border-color: var(--accent);
+      background: rgba(20, 25, 50, 0.85);
+    }
+
+    .item-row strong {
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .item-row .meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .item-row button {
+      width: 100%;
+    }
+
+    .lock {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      gap: 1.5rem;
+    }
+
+    .lock-card {
+      width: min(480px, 100%);
+      padding: 2.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      display: grid;
+      gap: 1.5rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .lock-card h2 {
+      margin: 0;
+      font-size: clamp(2rem, 3vw, 2.8rem);
+      letter-spacing: -0.04em;
+    }
+
+    .lock-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .pin-input {
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    .hint {
+      color: rgba(148, 163, 184, 0.92);
+      font-size: 0.95rem;
+    }
+
+    .signature {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 700px) {
+      .item-row .row-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="lock" class="lock">
+  <div class="lock-card">
+    <span class="badge">Factory Pro</span>
+    <h2>Secure Access</h2>
+    <p>Enter your PIN to unlock the best productivity dashboard for factory work.</p>
+    <div class="field pin-input">
+      <label for="pin">Worker PIN</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="••••" />
+    </div>
+    <button onclick="unlock()">Unlock Dashboard</button>
+    <p class="hint">PIN is stored locally for this demo. Use 4 digits to access.</p>
+  </div>
+</div>
+
+<div id="app" class="page" style="display:none;">
+  <section class="brand">
+    <h1>Factory Pro</h1>
+    <p>Track looms, manage workers, and see live earnings in one elegant dashboard. Built for speed, clarity, and daily productivity.</p>
+  </section>
+
+  <section class="panel">
+    <div class="card stats">
+      <div class="stat">
+        <h3>Total Sarees</h3>
+        <strong id="total-sarees">0</strong>
+      </div>
+      <div class="stat">
+        <h3>Total Value</h3>
+        <strong id="total-value">₹0</strong>
+      </div>
+    </div>
+
+    <div class="card actions">
+      <button onclick="switchTab(0)">Open Dashboard</button>
+      <button onclick="switchTab(1)" class="outline">Review Looms</button>
+      <button onclick="switchTab(2)" class="outline">Manage Workers</button>
+      <button onclick="resetData()" class="danger">Reset All Data</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(0)">Dashboard</div>
+      <div class="tab" onclick="switchTab(1)">Looms</div>
+      <div class="tab" onclick="switchTab(2)">Workers</div>
+      <div class="tab" onclick="switchTab(3)">Fixed Workers</div>
+    </div>
+
+    <div id="dashboard" class="screen active"></div>
+    <div id="looms" class="screen"></div>
+    <div id="workers" class="screen"></div>
+    <div id="fixedWorkers" class="screen"></div>
+  </section>
+
+  <p class="signature">Designed to make factory operations feel effortless and beautiful.</p>
+</div>
+
+<script src="app.js"></script>
+<script>
+  // Register service worker for offline support
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
